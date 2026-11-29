@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Simple Banking System - a beginner-friendly demo banking dashboard built with HTML, CSS and JavaScript." />
+  <title>Simple Banking System</title>
+
+  <!-- Our stylesheet and script (the script loads after the page is ready because of "defer") -->
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- =====================================================
+       1. AUTH VIEW  (Login + Register)
+       Shown when nobody is logged in.
+       ===================================================== -->
+  <main id="authView" class="auth-view">
+
+    <!-- Left side: branding (hidden on small screens) -->
+    <section class="auth-brand">
+      <div class="brand-logo">
+        <span class="brand-icon" aria-hidden="true">&#127974;</span>
+        <span class="brand-name">Simple Bank</span>
+      </div>
+      <h1>Banking made simple.</h1>
+      <p>
+        A demo banking system built with HTML, CSS and JavaScript.
+        Create an account, deposit, withdraw and transfer money &mdash;
+        all stored safely in your own browser.
+      </p>
+      <ul class="brand-points">
+        <li>&#10003; Instant demo account number</li>
+        <li>&#10003; Deposit, withdraw &amp; transfer</li>
+        <li>&#10003; Searchable transaction history</li>
+      </ul>
+    </section>
+
+    <!-- Right side: the login / register card -->
+    <section class="auth-card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-auth-tab="login" role="tab">Login</button>
+        <button type="button" class="tab-btn" data-auth-tab="register" role="tab">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="form" novalidate>
+        <h2>Welcome back</h2>
+        <p class="muted">Log in to access your account.</p>
+
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="e.g. priya" autocomplete="username" />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Your password" autocomplete="current-password" />
+        </div>
+
+        <p class="form-message" id="loginMsg" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">Log In</button>
+
+        <!-- Demo credentials, handy for quick testing -->
+        <div class="demo-box">
+          <strong>Demo accounts</strong>
+          <span>priya / priya123</span>
+          <span>rahul / rahul123</span>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM (hidden until the Register tab is clicked) -->
+      <form id="registerForm" class="form hidden" novalidate>
+        <h2>Create your account</h2>
+        <p class="muted">Takes less than a minute. Demo only &mdash; no real money.</p>
+
+        <div class="field">
+          <label for="regName">Full name</label>
+          <input type="text" id="regName" placeholder="e.g. Asha Patel" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="regUsername">Username</label>
+          <input type="text" id="regUsername" placeholder="3-15 letters, numbers or _" autocomplete="username" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" placeholder="Min. 6 characters" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="regConfirm">Confirm password</label>
+            <input type="password" id="regConfirm" placeholder="Repeat password" autocomplete="new-password" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regDeposit">Opening deposit (optional)</label>
+          <input type="number" id="regDeposit" placeholder="0.00" min="0" step="0.01" inputmode="decimal" />
+        </div>
+
+        <p class="form-message" id="registerMsg" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </section>
+  </main>
+
+
+  <!-- =====================================================
+       2. APP VIEW  (Dashboard)
+       Shown only after a successful login.
+       ===================================================== -->
+  <div id="appView" class="app-view hidden">
+
+    <!-- Navigation bar -->
+    <header class="navbar">
+      <div class="navbar-inner">
+        <a href="#top" class="brand-logo brand-logo-dark">
+          <span class="brand-icon" aria-hidden="true">&#127974;</span>
+          <span class="brand-name">Simple Bank</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#dashboard">Dashboard</a>
+          <a href="#actions">Transactions</a>
+          <a href="#history">History</a>
+        </nav>
+
+        <div class="nav-user">
+          <span class="avatar" id="navAvatar" aria-hidden="true">U</span>
+          <span class="nav-user-name" id="navUserName">User</span>
+          <button type="button" id="logoutBtn" class="btn btn-outline btn-small">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="top">
+
+      <!-- Welcome line -->
+      <section class="welcome" id="dashboard">
+        <div>
+          <h1>Hello, <span id="welcomeName">User</span> &#128075;</h1>
+          <p class="muted">Here is a summary of your account.</p>
+        </div>
+      </section>
+
+      <!-- Dashboard cards: balance, deposits, withdrawals -->
+      <section class="stats-grid" aria-label="Account summary">
+
+        <article class="card card-balance">
+          <p class="card-label">Current Balance</p>
+          <p class="card-value" id="balanceValue">0.00</p>
+          <div class="account-line">
+            <span>Account No.</span>
+            <strong id="accountNumber">0000000000</strong>
+            <button type="button" id="copyAccountBtn" class="copy-btn" title="Copy account number">Copy</button>
+          </div>
+        </article>
+
+        <article class="card card-stat">
+          <div class="stat-icon stat-icon-green" aria-hidden="true">&#8595;</div>
+          <div>
+            <p class="card-label">Total Deposits</p>
+            <p class="card-value card-value-small" id="depositsValue">0.00</p>
+            <p class="card-note">Includes transfers received</p>
+          </div>
+        </article>
+
+        <article class="card card-stat">
+          <div class="stat-icon stat-icon-red" aria-hidden="true">&#8593;</div>
+          <div>
+            <p class="card-label">Total Withdrawals</p>
+            <p class="card-value card-value-small" id="withdrawalsValue">0.00</p>
+            <p class="card-note">Includes transfers sent</p>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Two-column area: actions (left) + history (right) -->
+      <div class="main-grid">
+
+        <!-- QUICK ACTIONS: deposit / withdraw / transfer -->
+        <section class="card panel" id="actions">
+          <h2>Make a Transaction</h2>
+
+          <div class="tabs tabs-small" role="tablist">
+            <button type="button" class="tab-btn active" data-action-tab="deposit" role="tab">Deposit</button>
+            <button type="button" class="tab-btn" data-action-tab="withdraw" role="tab">Withdraw</button>
+            <button type="button" class="tab-btn" data-action-tab="transfer" role="tab">Transfer</button>
+          </div>
+
+          <!-- DEPOSIT -->
+          <form id="depositForm" class="form" novalidate>
+            <div class="field">
+              <label for="depositAmount">Amount</label>
+              <input type="number" id="depositAmount" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="depositNote">Note (optional)</label>
+              <input type="text" id="depositNote" placeholder="e.g. Salary" maxlength="40" />
+            </div>
+            <p class="form-message" id="depositMsg" role="alert"></p>
+            <button type="submit" class="btn btn-success btn-block">Deposit Money</button>
+          </form>
+
+          <!-- WITHDRAW -->
+          <form id="withdrawForm" class="form hidden" novalidate>
+            <div class="field">
+              <label for="withdrawAmount">Amount</label>
+              <input type="number" id="withdrawAmount" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="withdrawNote">Note (optional)</label>
+              <input type="text" id="withdrawNote" placeholder="e.g. Groceries" maxlength="40" />
+            </div>
+            <p class="form-message" id="withdrawMsg" role="alert"></p>
+            <button type="submit" class="btn btn-danger btn-block">Withdraw Money</button>
+          </form>
+
+          <!-- TRANSFER -->
+          <form id="transferForm" class="form hidden" novalidate>
+            <div class="field">
+              <label for="transferAccount">Recipient account number</label>
+              <input type="text" id="transferAccount" placeholder="10-digit account number" maxlength="10" inputmode="numeric" />
+              <small class="hint" id="recipientHint">Try Rahul's account: 1000200031</small>
+            </div>
+            <div class="field">
+              <label for="transferAmount">Amount</label>
+              <input type="number" id="transferAmount" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="transferNote">Note (optional)</label>
+              <input type="text" id="transferNote" placeholder="e.g. Dinner split" maxlength="40" />
+            </div>
+            <p class="form-message" id="transferMsg" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-block">Transfer Money</button>
+          </form>
+        </section>
+
+        <!-- TRANSACTION HISTORY -->
+        <section class="card panel" id="history">
+          <div class="panel-head">
+            <h2>Transaction History</h2>
+            <span class="muted small" id="historyCount">0 transactions</span>
+          </div>
+
+          <!-- Search + filter controls -->
+          <div class="filters">
+            <input type="search" id="historySearch" placeholder="Search by note, name, amount or date..." aria-label="Search transactions" />
+            <select id="historyFilter" aria-label="Filter by type">
+              <option value="all">All types</option>
+              <option value="deposit">Deposits</option>
+              <option value="withdraw">Withdrawals</option>
+              <option value="transfer-in">Transfers In</option>
+              <option value="transfer-out">Transfers Out</option>
+            </select>
+            <button type="button" id="clearFiltersBtn" class="btn btn-outline btn-small">Clear</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Details</th>
+                  <th>Type</th>
+                  <th class="num">Amount</th>
+                  <th class="num">Balance</th>
+                </tr>
+              </thead>
+              <!-- Rows are created by script.js -->
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+
+          <p class="empty-state hidden" id="emptyState">No transactions found.</p>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p>
+          Demo project &mdash; no real money is involved. Data is stored in your browser only.
+          <button type="button" id="resetDemoBtn" class="link-btn">Reset all demo data</button>
+        </p>
+        <p class="small">&copy; <span id="footerYear">2026</span> Simple Banking System</p>
+      </footer>
+    </main>
+  </div>
+
+
+  <!-- Pop-up messages (success / error) appear here -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+</body>
+</html>
